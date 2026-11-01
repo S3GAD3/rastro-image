@@ -48,6 +48,18 @@ header{position:fixed;z-index:1000;inset:0 0 auto 0;height:var(--header-h);margi
 .finding.good{border-left:4px solid var(--rastro-success)}.finding.warn{border-left:4px solid var(--rastro-warning)}.finding.bad{border-left:4px solid var(--rastro-danger)}.badge{border-radius:2px}.badge.good{background:#e5f2e9;color:#205d3b;border-color:#8eb99e}.badge.warn{background:#fff3d9;color:#775000;border-color:#d4b36e}.badge.bad{background:#f9e4e4;color:#822929;border-color:#d69b9b}.warnbox{background:#fff6e2;border-left-color:var(--rastro-warning);color:#704800;border-radius:2px}.engine.face{background:#fff7f7;border-color:#cf9c9c}.geo-box{background:#fff}.footer{border-top:1px solid var(--rastro-border);color:var(--rastro-muted)}.author-signature{position:fixed;z-index:1100;right:8px;bottom:5px;color:#6b7783;font:9px Consolas,"Courier New",monospace;letter-spacing:.07em;opacity:.78;pointer-events:none}
 @media(max-width:900px){:root{--header-h:68px}.folder-body{padding:calc(var(--header-h) + 62px) 14px 34px}.module-nav{top:var(--header-h);right:0;bottom:auto;width:auto;height:48px;display:flex;overflow-x:auto;overflow-y:hidden;padding:5px 8px;border-right:0;border-bottom:1px solid #27486b}.module-nav a{flex:0 0 auto;margin:0 2px;padding:8px 10px;border-left:0;border-bottom:3px solid transparent}.module-nav a:hover,.module-nav a:focus,.module-nav a:first-child{border-left:0;border-bottom-color:#7ec3ff}.module-nav .nav-note{display:none}.rastro-logo{width:112px;height:48px}.brand-name{font-size:15px}.case-meta span:nth-child(3),.case-meta span:nth-child(4){display:none}.upload-grid,.geo-grid{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){header{padding:7px 9px}.brandline{gap:7px}.rastro-logo{width:88px;height:44px}.brand-txt{padding-left:8px}.eyebrow{display:none}.brand-name{font-size:13px}.case-meta span{font-size:8px;padding:4px 5px}.folder-body{padding-left:8px;padding-right:8px}.stats-row{grid-template-columns:1fr 1fr}.compare-view,.canvas-grid,.two-col{grid-template-columns:1fr}.toolrow .btn{flex:1 1 140px}.author-signature{font-size:8px}}
+
+/* Comparador de originales: independiente de los lienzos de análisis. */
+.folder-wrap{max-width:1480px}
+.compare-upload .mini-drop img{height:100px}.mini-drop:focus-visible,.original-stage:focus-visible{outline:3px solid #2997e8;outline-offset:3px}
+.compare-workspace{margin-top:16px;background:#102033;border-radius:10px;padding:14px;color:#edf4fc}
+.compare-workspace .toolrow{margin:0 0 12px;gap:8px;align-items:center;flex-wrap:wrap;display:flex}
+.original-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.original-panel{min-width:0;border:1px solid #43546a;border-radius:6px;overflow:hidden}
+.original-title{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1b3048;font-size:12px;flex-wrap:wrap}.original-title output{margin-left:auto;font-variant-numeric:tabular-nums}
+.original-stage{display:block;width:100%;height:clamp(360px,53vh,760px);background:#0a1421;cursor:grab;touch-action:none}.original-stage:active{cursor:grabbing}
+.compare-help{font-size:12px;line-height:1.6;color:#c1d2e4;margin:10px 0 0}.compare-workspace.expanded{position:fixed;inset:0;z-index:10000;border-radius:0;overflow:auto;margin:0;padding:16px}.expanded .original-stage{height:calc(100dvh - 170px)}
+@media(max-width:700px){.original-grid{grid-template-columns:1fr}.original-stage{height:360px}.expanded .original-stage{height:40dvh}}
 </style>
 </head>
 <body>
@@ -153,10 +165,14 @@ header{position:fixed;z-index:1000;inset:0 0 auto 0;height:var(--header-h);margi
   <details class="category"><summary>OCR · QR · códigos</summary><div class="cat-body"><div class="two-col"><div><div class="field"><label>Idioma OCR</label><select id="ocrLang"><option value="spa">Español</option><option value="eng">English</option><option value="spa+eng">Español + English</option></select></div><div class="toolrow"><button class="btn small" id="runOcr">Ejecutar OCR</button><button class="btn small ghost" id="copyOcr">Copiar texto</button></div><div class="progress"><i id="ocrBar"></i></div><div id="ocrStatus" style="font-size:10px;color:var(--ink-soft)">Sin ejecutar</div><textarea class="ocr" id="ocrOut" placeholder="El texto reconocido aparecerá aquí..."></textarea></div><div><div class="toolrow"><button class="btn small" id="runCodes">Detectar QR / códigos</button></div><div class="stringbox" id="codesOut" style="min-height:180px">Sin ejecutar.</div></div></div></div></details>
 
   <div class="section-title" id="comparacion"><span class="num">6</span><h2>COMPARAR DOS FOTOGRAFÍAS</h2></div>
-  <details class="category" open><summary>Comparador visual y perceptual</summary><div class="cat-body"><p class="cat-intro">Carga dos imágenes. RASTRO-IMAGE las normaliza para comparar estructura visual, calcula hashes perceptuales y genera una imagen diferencial. No realiza identificación biométrica de personas.</p>
+  <details class="category" open><summary>Comparador visual y perceptual</summary><div class="cat-body"><p class="cat-intro">Carga dos imágenes. RASTRO-IMAGE las normaliza para comparar estructura visual, calcula hashes perceptuales y genera una imagen diferencial. No realiza identificación biométrica de personas. Los porcentajes son orientativos: encuadre, escala y compresión pueden alterar la comparación; no equivalen a una probabilidad de identidad.</p>
    <div class="compare-upload"><div class="mini-drop" id="dropA"><div><b>IMAGEN A</b><div style="font-size:10px;color:var(--ink-soft)">Pulsa o arrastra</div><img id="prevA" class="hidden"><div id="nameA" style="font-size:9.5px;margin-top:5px">—</div></div></div><div class="mini-drop" id="dropB"><div><b>IMAGEN B</b><div style="font-size:10px;color:var(--ink-soft)">Pulsa o arrastra</div><img id="prevB" class="hidden"><div id="nameB" style="font-size:9.5px;margin-top:5px">—</div></div></div></div>
-   <input type="file" id="fileA" hidden><input type="file" id="fileB" hidden>
+   <input type="file" id="fileA" accept="image/*" hidden><input type="file" id="fileB" accept="image/*" hidden>
    <div class="toolrow"><button class="btn green" id="compareBtn" disabled>Comparar imágenes</button><button class="btn small ghost" id="swapCompare">Intercambiar A/B</button></div>
+
+<div class="compare-workspace" id="originalWorkspace">
+ <div class="toolrow"><b>INSPECCIÓN DE ORIGINALES</b><label><input type="checkbox" id="syncViews" checked> Sincronizar zoom y posición</label><button class="btn small" id="fitOriginals">Ajustar ambas</button><button class="btn small" id="expandOriginals" aria-pressed="false">Pantalla completa</button></div>
+ <div class="original-grid"><div class="original-panel"><div class="original-title"><b>IMAGEN A</b><button class="btn small" data-view="A" data-action="out" aria-label="Reducir imagen A">−</button><button class="btn small" data-view="A" data-action="in" aria-label="Ampliar imagen A">+</button><button class="btn small" data-view="A" data-action="actual">1:1</button><button class="btn small" data-view="A" data-action="fit">Ajustar</button><output id="zoomA" aria-live="polite">—</output></div><canvas class="original-stage" id="originalA" tabindex="0" aria-label="Imagen A: rueda para ampliar, arrastrar para desplazar, doble clic para ajustar"></canvas></div><div class="original-panel"><div class="original-title"><b>IMAGEN B</b><button class="btn small" data-view="B" data-action="out" aria-label="Reducir imagen B">−</button><button class="btn small" data-view="B" data-action="in" aria-label="Ampliar imagen B">+</button><button class="btn small" data-view="B" data-action="actual">1:1</button><button class="btn small" data-view="B" data-action="fit">Ajustar</button><output id="zoomB" aria-live="polite">—</output></div><canvas class="original-stage" id="originalB" tabindex="0" aria-label="Imagen B: rueda para ampliar, arrastrar para desplazar, doble clic para ajustar"></canvas></div></div><p class="compare-help">Rueda: zoom sobre el cursor · Arrastrar: desplazar · Doble clic: ajustar · Teclado: + / −, flechas y 0 · Esc: salir de pantalla completa. El porcentaje indica el tamaño respecto al original; 1:1 equivale a un píxel de imagen por píxel CSS. La sincronización usa posiciones relativas; no alinea automáticamente las fotografías.</p><p id="compareStatus" role="status" class="compare-help">Carga una fotografía en cada panel para comenzar.</p></div>
    <div class="compare-stats" style="margin-top:12px"><div class="compare-stat"><b id="cmpHash">—</b><span>Similitud perceptual dHash</span></div><div class="compare-stat"><b id="cmpPixel">—</b><span>Similitud visual normalizada</span></div><div class="compare-stat"><b id="cmpExact">—</b><span>Coincidencia SHA-256</span></div></div>
    <div class="compare-view"><div><div style="font-size:9.5px;margin-bottom:4px">A NORMALIZADA</div><canvas id="cmpA"></canvas></div><div><div style="font-size:9.5px;margin-bottom:4px">B NORMALIZADA</div><canvas id="cmpB"></canvas></div><div><div style="font-size:9.5px;margin-bottom:4px">DIFERENCIA</div><canvas id="cmpDiff"></canvas></div></div>
    <div class="range-row" style="margin-top:12px"><span>Superposición A/B</span><input type="range" id="blendRange" min="0" max="100" value="50"><b id="blendVal">50%</b></div><div class="canvas-card"><canvas id="cmpBlend"></canvas></div>
@@ -1005,16 +1021,25 @@ function setupDrop(zoneId, inputId, key, prevId, nameId) {
 }
 setupDrop('dropA', 'fileA', 'A', 'prevA', 'nameA');
 setupDrop('dropB', 'fileB', 'B', 'prevB', 'nameB');
+const compareLoads = { A: 0, B: 0 };
 async function loadCompareFile(key, file, prevId, nameId) {
+  const token = ++compareLoads[key];
   const url = URL.createObjectURL(file), img = new Image();
-  img.onload = async () => {
+  try {
+    await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('Formato de imagen no compatible o archivo dañado.')); img.src = url; });
     const bytes = await file.arrayBuffer();
     const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (token !== compareLoads[key]) { URL.revokeObjectURL(url); return; }
+    const previous = state.compare[key];
     state.compare[key] = { file, url, img, sha, dhash: imgHash(img, 'd') };
-    $('#' + prevId).src = url; $('#' + prevId).classList.remove('hidden'); $('#' + nameId).textContent = file.name;
+    if (previous) URL.revokeObjectURL(previous.url);
+    $('#' + prevId).src = url; $('#' + prevId).classList.remove('hidden');
+    $('#' + nameId).textContent = `${file.name} · ${img.naturalWidth} × ${img.naturalHeight} px`;
+    views[key] = { zoom: 1, x: 0, y: 0 }; renderOriginal(key);
     $('#compareBtn').disabled = !(state.compare.A && state.compare.B);
-  };
-  img.src = url;
+    $('#compareStatus').textContent = 'Imagen cargada. La inspección visual conserva la resolución original.';
+    if (state.compare.A && state.compare.B) runCompare();
+  } catch (error) { URL.revokeObjectURL(url); if (token === compareLoads[key]) $('#compareStatus').textContent = error.message; }
 }
 function hammingHex(a, b) {
   const A = BigInt('0x' + a), B = BigInt('0x' + b);
@@ -1078,6 +1103,7 @@ $('#swapCompare').onclick = () => {
     if (x) { $('#' + p).src = x.url; $('#' + p).classList.remove('hidden'); $('#' + n).textContent = x.file.name; }
     else { $('#' + p).classList.add('hidden'); $('#' + n).textContent = '—'; }
   }
+  renderOriginal('A'); renderOriginal('B');
   if (state.compare.A && state.compare.B) runCompare();
 };
 
@@ -1190,6 +1216,58 @@ $('#downloadJson').onclick = () => {
   };
   download(JSON.stringify(out, null, 2), `RASTRO-IMAGE_${safeBase()}_expediente.json`, 'application/json');
 };
+
+/* Un único estado de cámara por original. Nunca modifica los archivos. */
+const views = { A: {zoom:1,x:0,y:0}, B: {zoom:1,x:0,y:0} };
+function viewMetrics(key) {
+  const c = $('#original' + key), img = state.compare[key]?.img;
+  const w = c.clientWidth, h = c.clientHeight;
+  return {c,img,w,h,fit:img ? Math.min(w/img.naturalWidth,h/img.naturalHeight) : 1};
+}
+function renderOriginal(key) {
+  const {c,img,w,h,fit} = viewMetrics(key); if (!w || !h) return;
+  const dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(w*dpr); c.height = Math.round(h*dpr);
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#0a1421';ctx.fillRect(0,0,w,h);
+  if (!img) {ctx.fillStyle='#c1d2e4';ctx.font='14px Segoe UI';ctx.textAlign='center';ctx.fillText('Carga la imagen '+key,w/2,h/2);$('#zoom'+key).textContent='—';return;}
+  const v=views[key], scale=fit*v.zoom, iw=img.naturalWidth*scale, ih=img.naturalHeight*scale;
+  ctx.imageSmoothingEnabled=scale<4;
+  ctx.drawImage(img,w/2+v.x*iw-iw/2,h/2+v.y*ih-ih/2,iw,ih);
+  $('#zoom'+key).textContent=(scale*100).toFixed(0)+'%';
+}
+function updateViews(key) {
+  renderOriginal(key);
+  if ($('#syncViews').checked) {const other=key==='A'?'B':'A';views[other]={...views[key]};renderOriginal(other);}
+}
+function zoomOriginal(key,factor,px,py) {
+  const {img,w,h,fit}=viewMetrics(key);if(!img)return;
+  const v=views[key], old=v.zoom, next=Math.max(.1,Math.min(100,old*factor));
+  px=px??w/2;py=py??h/2;
+  v.x+=(px-w/2)/(img.naturalWidth*fit)*(1/next-1/old);
+  v.y+=(py-h/2)/(img.naturalHeight*fit)*(1/next-1/old);
+  v.zoom=next;updateViews(key);
+}
+for (const key of ['A','B']) {
+  const c=$('#original'+key);let drag=null;
+  c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect();zoomOriginal(key,Math.exp(-Math.max(-100,Math.min(100,e.deltaY))*.002),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  c.addEventListener('pointerdown',e=>{if(e.button!==0 || !state.compare[key])return;c.focus();drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',e=>{if(!drag)return;const {img,fit}=viewMetrics(key),v=views[key];v.x+=(e.clientX-drag.x)/(img.naturalWidth*fit*v.zoom);v.y+=(e.clientY-drag.y)/(img.naturalHeight*fit*v.zoom);drag={x:e.clientX,y:e.clientY};updateViews(key);});
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) c.addEventListener(event,()=>drag=null);
+  c.addEventListener('dblclick',()=>{views[key]={zoom:1,x:0,y:0};updateViews(key);});
+  c.addEventListener('keydown',e=>{if(!state.compare[key])return;if(['+','=','-','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='+'||e.key==='=')zoomOriginal(key,1.25);else if(e.key==='-')zoomOriginal(key,.8);else {if(e.key==='0')views[key]={zoom:1,x:0,y:0};else {const v=views[key];v.x+=e.key==='ArrowLeft'?.03:e.key==='ArrowRight'?-.03:0;v.y+=e.key==='ArrowUp'?.03:e.key==='ArrowDown'?-.03:0;}updateViews(key);}}});
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  const key=b.dataset.view,action=b.dataset.action;
+  if(action==='in'||action==='out')zoomOriginal(key,action==='in'?1.25:.8);
+  else {const m=viewMetrics(key);views[key]={zoom:action==='actual'&&m.img?1/m.fit:1,x:0,y:0};updateViews(key);}
+}));
+$('#fitOriginals').onclick=()=>{for(const key of ['A','B']){views[key]={zoom:1,x:0,y:0};renderOriginal(key);}};
+function expandOriginals(expand) {$('#originalWorkspace').classList.toggle('expanded',expand);$('#expandOriginals').setAttribute('aria-pressed',String(expand));$('#expandOriginals').textContent=expand?'Salir de pantalla completa':'Pantalla completa';document.body.style.overflow=expand?'hidden':'';requestAnimationFrame(()=>{renderOriginal('A');renderOriginal('B');});}
+$('#expandOriginals').onclick=()=>expandOriginals(!$('#originalWorkspace').classList.contains('expanded'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#originalWorkspace').classList.contains('expanded')){expandOriginals(false);$('#expandOriginals').focus();}});
+new ResizeObserver(()=>{renderOriginal('A');renderOriginal('B');}).observe($('#originalWorkspace'));
+for(const key of ['A','B']){const z=$('#drop'+key);z.tabIndex=0;z.setAttribute('role','button');z.setAttribute('aria-label','Cargar imagen '+key);z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file'+key).click();}});}
 </script>
 </body>
 </html>
