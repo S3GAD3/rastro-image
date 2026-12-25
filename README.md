@@ -18,7 +18,7 @@
 
 ## Qué es
 
-**RASTRO · IMAGE** es el módulo de análisis de imágenes del **kit de investigación RASTRO**, pensado para investigadores de cibercrimen, analistas OSINT y equipos de verificación de contenido. Es un **único archivo HTML** que se ejecuta entero en el navegador: sin backend, sin API key, sin subida de la imagen a ningún sitio salvo que el propio investigador abra explícitamente un motor externo (Google Lens, PimEyes, Google Maps...).
+**RASTRO · IMAGE** es el módulo de análisis de imágenes del **kit de investigación RASTRO**, pensado para investigadores, analistas OSINT y equipos de verificación de contenido. Es un **único archivo HTML** que se ejecuta entero en el navegador: sin backend, sin API key, sin subida de la imagen a ningún sitio salvo que el propio investigador abra explícitamente un motor externo (Google Lens, PimEyes, Google Maps...).
 
 Carga una fotografía y obtén en segundos:
 
@@ -58,7 +58,7 @@ Sin instalación ni build:
 3. Revisa hallazgos, geolocalización, metadatos y ejecuta los módulos que necesites (OCR, comparación, códigos...).
 4. Exporta el informe (TXT) o el expediente completo (JSON) al terminar.
 
-> **Requisito de red:** el análisis es local, pero la página carga `exifr`, `exifreader` y `spark-md5` desde CDN, y `tesseract.js` bajo demanda si usas OCR. En redes institucionales con proxy restrictivo esto puede bloquear la lectura de metadatos — para uso air-gapped, aloja esas librerías localmente y ajusta las rutas en el `<head>`.
+> **Requisito de red:** el análisis es local y las librerías de metadatos y hashes (`exifr`, `exifreader`, `spark-md5`) van incluidas en la página. Solo el OCR necesita red: la primera vez que lo usas, el navegador descarga `tesseract.js` y sus datos de idioma desde jsDelivr. La imagen no se envía. En redes con proxy restrictivo el OCR puede no estar disponible; para uso sin conexión, aloja `tesseract.js` y sus datos de idioma localmente y ajusta la ruta en la función `loadOcr()`.
 
 ## 🧠 Cómo lee los metadatos
 
